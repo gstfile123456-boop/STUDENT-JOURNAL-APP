@@ -316,7 +316,8 @@ const JournalView: React.FC<JournalViewProps> = ({ journal, subjects, onBack, on
         </div>
         <div className="relative z-10 flex flex-col items-center text-center">
           <div className="w-24 h-24 rounded-[3.5rem] bg-white/20 backdrop-blur-xl border border-white/40 flex items-center justify-center mb-8 shadow-2xl">
-             {React.cloneElement(journal.icon as React.ReactElement, { size: 44, className: 'relative z-10' })}
+             {/* FIX: Cast to ReactElement<any> to allow dynamic props like 'size' */}
+             {React.cloneElement(journal.icon as React.ReactElement<any>, { size: 44, className: 'relative z-10' })}
           </div>
           <h1 className="text-4xl font-black tracking-tighter mb-3 drop-shadow-lg">{journal.name}</h1>
           <p className="text-xs font-bold text-white/70 max-w-[280px] leading-relaxed px-4">{journal.purpose}</p>

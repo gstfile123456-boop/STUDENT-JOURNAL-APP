@@ -1,4 +1,3 @@
-
 import React from 'react';
 import { Plus } from 'lucide-react';
 
@@ -22,7 +21,8 @@ const EmptyState: React.FC<EmptyStateProps> = ({
   return (
     <div className="flex flex-col items-center justify-center py-20 px-8 text-center animate-in fade-in zoom-in duration-500">
       <div className={`w-24 h-24 rounded-[3rem] bg-white shadow-xl shadow-slate-200/50 flex items-center justify-center mb-8 border border-slate-50 ${colorClass}`}>
-        {React.cloneElement(icon as React.ReactElement, { size: 40, strokeWidth: 1.5 })}
+        {/* FIX: Cast to ReactElement<any> to allow dynamic props like 'size' and 'strokeWidth' */}
+        {React.cloneElement(icon as React.ReactElement<any>, { size: 40, strokeWidth: 1.5 })}
       </div>
       
       <h3 className="text-xl font-black text-slate-900 tracking-tight mb-2">

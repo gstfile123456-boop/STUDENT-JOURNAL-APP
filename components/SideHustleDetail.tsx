@@ -30,6 +30,7 @@ interface SideHustleDetailProps {
   tasks: Task[];
   journalEntries: SideHustleJournalEntry[];
   transactions: SideHustleTransaction[];
+  subjects: Subject[];
   currency: CurrencySettings;
   onBack: () => void;
   onUpdateTasks: (tasks: Task[]) => void;
@@ -48,6 +49,7 @@ const SideHustleDetail: React.FC<SideHustleDetailProps> = ({
   tasks, 
   journalEntries,
   transactions,
+  subjects,
   currency,
   onBack, 
   onUpdateTasks,
@@ -88,7 +90,7 @@ const SideHustleDetail: React.FC<SideHustleDetailProps> = ({
   }, [hustleTx]);
 
   const handleToggleTask = (taskId: string) => {
-    onUpdateTasks(tasks.map(t => t.id === taskId ? { ...t, status: t.status === 'completed' ? 'pending' : 'completed' } : t));
+    onUpdateTasks(tasks.map(t => t.id === taskId ? { ...t, status: (t.status === 'completed' ? 'pending' : 'completed') as 'pending' | 'completed' } : t));
   };
 
   const handleAddJournal = () => {

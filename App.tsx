@@ -23,7 +23,8 @@ import {
   ClipboardList,
   Sparkles,
   Receipt,
-  Film
+  Film,
+  AlertTriangle
 } from 'lucide-react';
 import { CATEGORIES, MOCK_ANALYTICS, INITIAL_SUBJECTS, MOCK_TASKS, MOCK_EXAMS, MOCK_SKILLS, MOCK_SIDE_HUSTLES, DEFAULT_REMINDERS, DEFAULT_EXPENSE_CATEGORIES } from '@/constants';
 import StudyHub from '@/components/StudyHub';
@@ -97,27 +98,23 @@ const App: React.FC = () => {
   const [studyProgressEntries, setStudyProgressEntries] = useState<StudyProgressEntry[]>(savedState?.studyProgressEntries ?? []);
   const [cashBookEntries, setCashBookEntries] = useState<CashBookEntry[]>(savedState?.cashBookEntries ?? []);
   
-  // Requirement: Per-user currency storage mapping
   const [currencyByUserId, setCurrencyByUserId] = useState<Record<string, CurrencySettings>>(savedState?.currencyByUserId ?? {});
   const [auth, setAuth] = useState<AuthState>(savedState?.auth ?? { isLoggedIn: false });
   const [onboarding, setOnboarding] = useState(savedState?.onboarding ?? { hasCompleted: false });
 
-  // Derived Active Currency for formatting - Centralized Source of Truth
+  const isApiKeyMissing = !process.env.API_KEY;
+
   const activeCurrency = useMemo(() => {
     const userId = auth.userId;
-    // 1. Check user-specific storage
     if (userId && currencyByUserId[userId]) {
       return currencyByUserId[userId];
     }
-    // 2. Fallback to legacy global setting if migrating
     if (savedState?.currency) {
       return savedState.currency;
     }
-    // 3. Absolute fallback
     return { code: 'USD', symbol: '$' };
   }, [auth.userId, currencyByUserId, savedState?.currency]);
 
-  // Centralized Auto-Sync Hook
   useEffect(() => {
     const currentState: AppState = {
       subjects,
@@ -137,7 +134,6 @@ const App: React.FC = () => {
       currencyByUserId,
       auth,
       onboarding,
-      // Maintain legacy field for one last hop during transition
       currency: activeCurrency 
     };
     saveAppState(currentState);
@@ -152,7 +148,6 @@ const App: React.FC = () => {
   const [selectedSkillId, setSelectedSkillId] = useState<string | null>(null);
   const [selectedHustleId, setSelectedHustleId] = useState<string | null>(null);
 
-  // Task form state
   const [taskFormMode, setTaskFormMode] = useState<'add' | 'edit'>('add');
   const [editingTask, setEditingTask] = useState<Task | undefined>(undefined);
   const [fixedTaskType, setFixedTaskType] = useState<TaskType | undefined>(undefined);
@@ -169,7 +164,6 @@ const App: React.FC = () => {
       email: data.email,
       userId: data.userId
     });
-    // Set initial currency for this new/returning user
     setCurrencyByUserId(prev => ({
       ...prev,
       [data.userId]: data.currency
@@ -486,6 +480,11 @@ const App: React.FC = () => {
 
   return (
     <div className="min-h-screen pb-32 animate-in fade-in duration-700 bg-slate-50/50 overflow-x-hidden">
+      {isApiKeyMissing && (
+        <div className="bg-rose-500 text-white text-[10px] font-black uppercase py-2 px-6 text-center tracking-widest animate-pulse flex items-center justify-center gap-2 sticky top-0 z-[100]">
+          <AlertTriangle size={14} /> API Key not found in environment variables. AI features may be disabled.
+        </div>
+      )}
       <header className="sticky top-0 z-50 px-6 pt-12 pb-5 bg-white/70 backdrop-blur-3xl flex items-center justify-between border-b border-white/40">
         <div className="flex flex-col">
           <div className="flex items-center gap-2">

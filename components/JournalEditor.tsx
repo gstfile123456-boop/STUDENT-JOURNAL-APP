@@ -1,7 +1,5 @@
-
 import React, { useState } from 'react';
-// Added LayoutGrid to the lucide-react imports
-import { X, Plus, Check, Trash2, Star, Clock, AlertCircle, Sparkles, Wand2, Save, ChevronRight, Loader2, LayoutGrid } from 'lucide-react';
+import { X, Plus, Check, Trash2, Star, Clock, AlertCircle, Sparkles, Wand2, Save, ChevronRight, Loader2, LayoutGrid, AlertTriangle } from 'lucide-react';
 import { Journal, JournalEntry, PlannerSection } from '../types';
 import { GoogleGenAI, Type } from "@google/genai";
 
@@ -45,6 +43,11 @@ const JournalEditor: React.FC<JournalEditorProps> = ({ journal, onClose, onUpdat
   const generatePlannerFormat = async (entryId: string) => {
     const entry = entries.find(e => e.id === entryId);
     if (!entry || isGenerating) return;
+
+    if (!process.env.API_KEY) {
+      alert("AI feature unavailable: API Key not found in environment variables.");
+      return;
+    }
 
     setIsGenerating(true);
     try {
@@ -290,6 +293,12 @@ const JournalEditor: React.FC<JournalEditorProps> = ({ journal, onClose, onUpdat
             {/* Entries List */}
             <section className="flex-1 overflow-y-auto pr-1 no-scrollbar space-y-4 pb-20">
                <h3 className="text-[10px] font-black text-slate-400 uppercase tracking-widest px-2">Active Planners</h3>
+               {!process.env.API_KEY && (
+                 <div className="px-4 py-3 mb-4 rounded-2xl bg-rose-50 border border-rose-100 flex items-start gap-3 animate-pulse">
+                   <AlertTriangle size={14} className="text-rose-500 shrink-0 mt-0.5" />
+                   <p className="text-[9px] font-black uppercase text-rose-600 leading-tight">AI Formatting Disabled: Check environment variables for API Key.</p>
+                 </div>
+               )}
                {entries.length === 0 ? (
                  <div className="flex flex-col items-center justify-center h-40 opacity-30">
                    <AlertCircle size={40} className="mb-2" />
@@ -319,7 +328,7 @@ const JournalEditor: React.FC<JournalEditorProps> = ({ journal, onClose, onUpdat
                          ) : (
                            <button 
                             onClick={() => generatePlannerFormat(entry.id)}
-                            disabled={isGenerating}
+                            disabled={isGenerating || !process.env.API_KEY}
                             className="flex items-center gap-1.5 px-3 py-1 rounded-lg bg-indigo-50 text-indigo-600 text-[10px] font-black uppercase hover:bg-indigo-100 transition-colors disabled:opacity-50"
                            >
                              {isGenerating ? <Loader2 size={12} className="animate-spin" /> : <Sparkles size={12} />}

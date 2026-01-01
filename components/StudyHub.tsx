@@ -128,9 +128,10 @@ const StudyHub: React.FC<StudyHubProps> = ({
       if (t.id === taskId) {
         const isCompleting = t.status === 'pending';
         if (isCompleting) setRecordingForTaskId(taskId);
+        // FIX: Cast string literals to 'pending' | 'completed' to prevent TS inference widening to 'string'
         return { 
           ...t, 
-          status: isCompleting ? 'completed' : 'pending',
+          status: (isCompleting ? 'completed' : 'pending') as 'pending' | 'completed',
           completedAt: isCompleting ? Date.now() : undefined
         };
       }
